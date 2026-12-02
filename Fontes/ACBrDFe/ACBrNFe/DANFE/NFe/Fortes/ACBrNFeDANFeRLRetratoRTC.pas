@@ -870,6 +870,12 @@ begin
       rlmEndereco.Visible := False;
       rliLogo.SetBounds(2, 2, rlpEmitente.Width - 4, rlpEmitente.Height - 4);
       TDFeReportFortes.AjustarLogo(rliLogo, fpDANFe.ExpandeLogoMarcaConfig);
+    end
+    else if fpDANFe.LogoemCima then
+    begin
+      rliLogo.SetBounds(4, 2, rlpEmitente.Width - 8, 28);
+      rlmEmitente.SetBounds(4, rliLogo.Top + rliLogo.Height + 1, rlpEmitente.Width - 8, rlmEmitente.Height);
+      rlmEndereco.SetBounds(4, rlmEmitente.Top + 16, rlpEmitente.Width - 8, rlmEndereco.Height);
     end;
   end
   else
@@ -880,6 +886,12 @@ begin
     rlmEndereco.Left := rlmEmitente.Left;
     rlmEndereco.Width := rlmEmitente.Width;
   end;
+
+  { Limita a altura do texto ao quadro do emitente }
+  rlmEmitente.AutoSize := False;
+  rlmEmitente.Height := rlmEndereco.Top - rlmEmitente.Top - 2;
+  rlmEndereco.AutoSize := False;
+  rlmEndereco.Height := rlpEmitente.Height - rlmEndereco.Top - 4;
 end;
 
 procedure TfrlDANFeRLRetratoRTC.DefinirAvisos;
@@ -902,7 +914,7 @@ begin
           rllHomologacao.Visible := True;
           rllHomologacao.Caption := ACBrStr('NF-e NÃO PROTOCOLADA NA SEFAZ - SEM VALOR FISCAL');
         end;
-      100, 150:
+      100, 120, 150:
         ;
       101, 135, 151, 155:
         LSituacao := 'NF-e CANCELADA';
@@ -1031,7 +1043,7 @@ begin
   LTitulo.ParentFont := False;
   LTitulo.Font.Name := 'Arial';
   LTitulo.Font.Height := -7;
-  LTitulo.Font.Color := clGray;
+  LTitulo.Font.Color := clBlack;
   LTitulo.Caption := ATitulo;
 
   LValor := TRLLabel.Create(Self);
@@ -1050,26 +1062,53 @@ const
   cPorLinha = 3;
   cLarguraGrupo = 246;
 var
-  I, LLeft, LTop: Integer;
+  I, LLeft, LTop, LTopoDup: Integer;
   LDup: TDupCollectionItem;
+  LExibeFat: Boolean;
 begin
-  rlbFatura.Visible := fpRTC.ExibeFatura and fpDANFe.ExibeCampoFatura;
+  // Quadro FATURA / DUPLICATAS (NT 2026.010 - quadro facultativo, grupo cobr - Y01).
+  // - Linha "DADOS DA FATURA": impressa quando cobr/fat/nFat estiver preenchido,
+  //   mesma regra do DANFE clássico (rlbFaturaReal), inclusive em venda à vista
+  //   sem duplicatas.
+  // - Duplicatas: 3 por linha, conforme o modelo da NT, sem limite de quantidade.
+  // - O quadro todo é controlado por ExibeCampoFatura; ExibeCampoDuplicata não é
+  //   considerado aqui.
+  // - Diferente das demais bandas, as células desta banda são criadas em tempo de
+  //   execução (CriarCelula) e não desenhadas no form: a quantidade de duplicatas
+  //   é variável e rlbFatura é btTitle, então não é possível usar TRLSubDetail
+  //   (subdetalhes são impressos após todas as bandas de título). No form fica
+  //   apenas o título rllSecFatura.
+  LExibeFat := NaoEstaVazio(fpNFe.Cobr.Fat.nFat);
+  rlbFatura.Visible := (fpRTC.ExibeFatura or LExibeFat) and fpDANFe.ExibeCampoFatura;
 
   if not rlbFatura.Visible then
     Exit;
+
+  LTopoDup := cTopoCelulas;
+  if LExibeFat then
+  begin
+    CriarCelula(rlbFatura, 0, cTopoCelulas, 186, ACBrStr('DADOS DA FATURA - NÚMERO'), fpNFe.Cobr.Fat.nFat);
+    CriarCelula(rlbFatura, 185, cTopoCelulas, 185, 'VALOR ORIGINAL', fpRTC.FormatarValor(fpNFe.Cobr.Fat.vOrig));
+    CriarCelula(rlbFatura, 369, cTopoCelulas, 185, 'VALOR DESCONTO', fpRTC.FormatarValor(fpNFe.Cobr.Fat.vDesc));
+    CriarCelula(rlbFatura, 553, cTopoCelulas, (rllSecFatura.Left + rllSecFatura.Width) - 553, ACBrStr('VALOR LÍQUIDO'), fpRTC.FormatarValor(fpNFe.Cobr.Fat.vLiq));
+    LTopoDup := cTopoCelulas + (cAlturaCelula - 1);
+  end;
 
   for I := 0 to (fpNFe.Cobr.Dup.Count - 1) do
   begin
     LDup := fpNFe.Cobr.Dup.Items[I];
     LLeft := (I mod cPorLinha) * cLarguraGrupo;
-    LTop := cTopoCelulas + (I div cPorLinha) * (cAlturaCelula - 1);
+    LTop := LTopoDup + (I div cPorLinha) * (cAlturaCelula - 1);
 
     CriarCelula(rlbFatura, LLeft, LTop, 98, 'FATURA/DUPLICATA', LDup.nDup);
     CriarCelula(rlbFatura, LLeft + 97, LTop, 70, 'VENCIMENTO', FormatDateBr(LDup.dVenc));
-    CriarCelula(rlbFatura, LLeft + 166, LTop, 81, 'VALOR', fpRTC.FormatarValor(LDup.vDup));
+    if ((I mod cPorLinha) = (cPorLinha - 1)) then
+      CriarCelula(rlbFatura, LLeft + 166, LTop, (rllSecFatura.Left + rllSecFatura.Width) - (LLeft + 166), 'VALOR', fpRTC.FormatarValor(LDup.vDup))
+    else
+      CriarCelula(rlbFatura, LLeft + 166, LTop, 81, 'VALOR', fpRTC.FormatarValor(LDup.vDup));
   end;
 
-  rlbFatura.Height := cTopoCelulas +
+  rlbFatura.Height := LTopoDup +
     ((fpNFe.Cobr.Dup.Count + cPorLinha - 1) div cPorLinha) * (cAlturaCelula - 1) + 1;
 end;
 

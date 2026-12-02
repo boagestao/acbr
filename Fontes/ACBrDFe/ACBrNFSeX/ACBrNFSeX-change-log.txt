@@ -42,7 +42,49 @@ Símbolo : Significado
 [*]     : Recurso modificado/melhorado
 [-]     : Correção de Bug (assim esperamos)
 
+01/12/2026
+-- ACBrNFSeXLerXml_ABRASFv2/ACBrNFSeXProviderABRASFv2 --
+[*] ACBR-10199 - Correção na grafia da tag para que ocorra corretamente a sua leitura,
+    a grafia correta é ChaveAcessoNacional (a primeira letra de cada palavra em maiúsculo).
+   Por: Cleverton Martins
+-- Centi.GravarXml.pas --
+[*] ACBR-10200 - Alteração visando gerar a tag CodigoMunicipioObra.
+   Por: Diego Reckziegel
+
+30/11/2026
+-- Equiplano.Provider --
+[*] ACBR-10323 - Para o envio a versão tem que ser 2, mas para a consulta continua sendo a versão 1.
+	Por: Juliana R Lima
+-- ACBrNFSeXServicos --
+[*] ACBR-10332 - O município de Portão/RS aderiu ao Padrão Nacional
+	Veja: https://www.projetoacbr.com.br/forum/topic/96266-acbr-10332-portao-rs-agora-%C3%A9-padraonacional/
+	Por: Larissa Santos/thi4182
+[*] ACBR-10307 - Migração para o Layout Nacional no município de Beberibe/CE
+	Veja: https://www.projetoacbr.com.br/forum/topic/96222-beberibece-%E2%80%94-emiss%C3%A3o-de-nfs-e-via-api-p%C5%95opria-speedgov/
+	Por: Larissa Santos/pedrommelo
+	
+27/11/2026
+-- ACBrNFSeXConversao/ACBrNFSeXClass/ACBrNFSeXGravarXml/ACBrNFSeXLerXml --
+-- PadraoNacional.GravarXml/PadraoNacional.LerXml --
+[*] ACBr 10313 - Adequação ao pacote de schemas da produção restrita de 24/11/2026 (Release 2 da NT 009
+    versão 1.01): indDest e dest passam a ser gerados em infDPS, entre toma e interm, e não
+    mais dentro do grupo IBSCBS. Na leitura do XML são aceitas as duas posições.
+[*] ACBr 10313 - Grupo comExt da NT 009: inclusão de nFatura, vFatura, nDUIMP, nDUE e nContCambio no lugar
+    de vServMoeda, nDI e nRE, e do modo de prestação 5 (mpConsumoConcomitante).
+[+] ACBr 10313 - Inclusão de vAjusteBCIBSCBSComExt em vAjusteBC, de cMun em atvEvento e da leitura de
+    verCalcIBSCBS da NFS-e, com gravação e leitura no INI.
+[+] ACBr 10313 - Inclusão do grupo condominios do IBSCBS (gCobranca, gDetCobranca e gDesconto), na geração
+    e leitura do XML e do INI.
+   Por: Cosme Eduardo Zanon
+
 26/11/2026
+-- ACBrNFSeXDANFSeRLPadraoNacional --
+[-] ACBr 10212 - Correção para que seja impresso corretamente o NIF de um tomador estrangeiro bem como
+    o código do endereçamento postal.
+  Por: Italo Giurizzato Junior
+-- ACBrNFSeXLerXml/SpeedGov.LerXml/Tecnos.LerXml --
+[*] ACBr 9563 - Trocado o ReadFloat por StringToFloatDef ao ler do INI um campo do tipo Float.
+  Por: Italo Giurizzato Junior
 -- ACBrNFSeXServicos --
 [*] ACBR-10296 - Correção no nome do município.
    Por: ArecoDesenv

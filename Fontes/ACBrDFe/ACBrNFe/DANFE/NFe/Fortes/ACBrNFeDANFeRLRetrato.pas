@@ -911,7 +911,7 @@ begin
     if (fpNFe.procNFe.cStat > 0) then
     begin
       case fpNFe.procNFe.cStat of
-        100, 150:
+        100, 120, 150:
         begin
           rlbCodigoBarras.Visible := True;
           rllXMotivo.Visible := False;
@@ -1245,7 +1245,7 @@ begin
         FRecebemoDe := rllRecebemosDe.Caption;
 
       rllRecebemosDe.Caption := Format (FRecebemoDe, [ XNome ]);
-      rllCNPJ.Caption := FormatarCNPJ(CNPJCPF );
+      rllCNPJ.Caption := FormatarCNPJouCPF(CNPJCPF );
       rllInscrEstSubst.caption := IEST;
       rllInscricaoEstadual.Caption := IE;
       rlmEmitente.Lines.Text   := XNome;
