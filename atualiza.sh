@@ -149,5 +149,11 @@ perl -0777 -pi -e "$AJUSTE_TRIBUTOS_ITEM" "$RTC" || {
 }
 
 svn info --show-item last-changed-revision -r "$REVISAO" "$ACBR_URL" > "$RAIZ/REVISAO"
+
+# Backport da NFS-e Padrão Nacional 1.02 em homologação (r49673/r49674/r49688, ver README) feito sobre a r49505:
+# revisões anteriores à r49688 não o contêm e a homologação da NFS-e nacional volta a sair com a DPS 1.01 (E1235).
+if [ "$(cat "$RAIZ/REVISAO")" -lt 49688 ]; then
+    echo "Aviso: r$(cat "$RAIZ/REVISAO") é anterior à r49688 e perde o backport da NFS-e Padrão Nacional 1.02 (ver README)." >&2
+fi
 echo
 echo "ACBr trunk2 r$(cat "$RAIZ/REVISAO") em Fontes/ e Schemas/. Revise com git status/diff e commite."
