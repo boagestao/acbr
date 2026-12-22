@@ -75,7 +75,7 @@ type
 implementation
 
 uses
-  typinfo, synautil,
+  typinfo, synautil, synsock,
   ACBrDFeException,
   ACBrUtil.Strings,
   ACBrConsts;
@@ -106,7 +106,7 @@ end;
 
 procedure TDFeHttpOpenSSL.Abortar;
 begin
-  FHTTP.Sock.CloseSocket;
+  synsock.Shutdown(FHTTP.Sock.Socket, 2);
 end;
 
 procedure TDFeHttpOpenSSL.Execute;

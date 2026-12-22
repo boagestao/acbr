@@ -161,6 +161,20 @@ perl -0777 -pi -e '
     exit 1
 }
 
+# Com TimeOutPorThread, o ACBr aborta o envio que passou do limite chamando `Sock.CloseSocket` na thread da requisição: isso
+# libera a sessão do OpenSSL (SSL_free) enquanto a thread de envio ainda pode estar dentro do SSL_read. A escrita em memória
+# liberada corrompia o heap da libc e travava o DF-e. Só derruba a conexão (seguro entre threads): a leitura volta com erro
+# e a própria thread de envio fecha o socket e libera a sessão.
+echo "Abortando o envio sem liberar a sessão TLS de outra thread..."
+perl -0777 -pi -e '
+    $n += s{(procedure TDFeHttpOpenSSL\.Abortar;\r?\nbegin\r?\n\h*)FHTTP\.Sock\.CloseSocket;}{${1}synsock.Shutdown(FHTTP.Sock.Socket, 2);};
+    $n += s{^(\h*typinfo, synautil),}{${1}, synsock,}m;
+    END { exit($n == 2 ? 0 : 1) }
+' "$RAIZ/Fontes/ACBrDFe/ACBrDFeHttpOpenSSL.pas" || {
+    echo "Ajuste do Abortar não aplicado em ACBrDFeHttpOpenSSL.pas: revisar se o ACBr mudou ou corrigiu o trecho." >&2
+    exit 1
+}
+
 svn info --show-item last-changed-revision -r "$REVISAO" "$ACBR_URL" > "$RAIZ/REVISAO"
 
 # Backport da NFS-e Padrão Nacional 1.02 em homologação (r49673/r49674/r49688, ver README) feito sobre a r49505:
