@@ -148,6 +148,19 @@ perl -0777 -pi -e "$AJUSTE_TRIBUTOS_ITEM" "$RTC" || {
     exit 1
 }
 
+# No DANFE RTC de 3 páginas ou mais, o quadro dos itens guardava como altura mínima da página seguinte o que ocupou nesta
+# mais 0,5 mm. Quando os itens de uma página de continuação enchiam o espaço (sobrando menos de 0,5 mm), ele nunca cabia na
+# seguinte: o ACBr criava páginas sem fim e a memória do processo crescia sem parar. A altura fica no máximo no espaço da
+# página.
+echo "Limitando a altura do quadro dos itens do DANFE RTC..."
+perl -0777 -pi -e '
+    $n += s{^(\h*)Height := LY \+ 0\.5;(\r?\n\h*Args\.DrawAgain := \(FItemAtual < Report\.RTC\.QuantidadeItens\);)}{${1}Height := Min(LY + 0.5, LLimite);${2}}m;
+    END { exit($n == 1 ? 0 : 1) }
+' "$RTC" || {
+    echo "Limite da altura dos itens não aplicado em ACBrNFeDANFeFPDFRTC.pas: revisar se o ACBr mudou ou corrigiu o quadro dos itens." >&2
+    exit 1
+}
+
 svn info --show-item last-changed-revision -r "$REVISAO" "$ACBR_URL" > "$RAIZ/REVISAO"
 
 # Backport da NFS-e Padrão Nacional 1.02 em homologação (r49673/r49674/r49688, ver README) feito sobre a r49505:
